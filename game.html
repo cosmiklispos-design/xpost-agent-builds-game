@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Star Catcher — built from one prompt</title>
+<style>
+  body { margin: 0; background: #191419; display: flex; align-items: center;
+    justify-content: center; height: 100vh; font-family: sans-serif; }
+  canvas { background: #0b1026; border: 4px solid #c41c83; }
+  #hud { position: absolute; top: 12px; left: 0; right: 0; text-align: center;
+    color: #fff; font-size: 20px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div style="position:relative">
+  <canvas id="game" width="640" height="360"></canvas>
+  <div id="hud">STAR CATCHER — catch 12 stars! Move with &larr; &rarr; (or A / D)</div>
+</div>
+<script>
+const cv = document.getElementById("game");
+const ctx = cv.getContext("2d");
+let basketX = 320, score = 0, won = false;
+let stars = [];
+for (let i = 0; i < 3; i++) {
+  stars.push({ x: 80 + i * 220, y: 40 + i * 90, speed: 2 + i * 0.7 });
+}
+const keys = {};
+addEventListener("keydown", (e) => { keys[e.key] = true; });
+addEventListener("keyup", (e) => { keys[e.key] = false; });
+function tick() {
+  if (!won) {
+    if (keys["ArrowLeft"] || keys["a"]) basketX -= 7;
+    if (keys["ArrowRight"] || keys["d"]) basketX += 7;
+    basketX = Math.max(40, Math.min(600, basketX));
+    for (const s of stars) {
+      s.y += s.speed;
+      if (s.y > 330) {
+        if (Math.abs(s.x - basketX) < 55) { score++; }
+        s.y = 10; s.x = 30 + Math.random() * 580;
+      }
+      if (score >= 12) won = true;
+    }
+  }
+  ctx.clearRect(0, 0, 640, 360);
+  ctx.fillStyle = "#1e5631";
+  ctx.fillRect(0, 340, 640, 20);
+  ctx.fillStyle = "#ffd23f";
+  ctx.font = "24px sans-serif";
+  for (const s of stars) ctx.fillText("★", s.x - 12, s.y);
+  ctx.fillStyle = "#c41c83";
+  ctx.fillRect(basketX - 55, 322, 110, 14);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 20px sans-serif";
+  ctx.fillText("STAR CATCHER", 12, 28);
+  ctx.fillStyle = "#ffd23f";
+  ctx.fillText("SCORE " + score, 520, 28);
+  if (won) {
+    ctx.fillStyle = "#ffd23f";
+    ctx.font = "bold 44px sans-serif";
+    ctx.fillText("★ YOU WIN ★", 200, 180);
+    ctx.fillStyle = "#fff";
+    ctx.font = "20px sans-serif";
+    ctx.fillText("12 stars caught — come build on make.fun", 150, 220);
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
